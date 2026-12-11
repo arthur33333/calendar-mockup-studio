@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Générateur de Mockup Calendrier — Export PNG</title>
+  <style>
+    :root {
+      --bg: #0f1311;
+      --panel: #171d1a;
+      --panel-2: #1e2622;
+      --border: #2c3832;
+      --text: #f2f5f3;
+      --muted: #9aa8a0;
+      --accent: #38b778;
+      --accent-hover: #2ea168;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #b7f2d3;
+      background: rgba(56, 183, 120, 0.16);
+      border: 1px solid rgba(56, 183, 120, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button,
+    .file-label {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover,
+    .file-label:hover {
+      background: #26302b;
+      border-color: #3d4d45;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #08130d;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .app {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: 0;
+    }
+
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      justify-content: center;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+
+    .chip-btn.active {
+      background: rgba(56, 183, 120, 0.18);
+      border-color: var(--accent);
+      color: #c8f7de;
+    }
+
+    .control {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .control:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .control-val {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .row-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+
+    input[type="color"] {
+      width: 44px;
+      height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+
+    .toggle input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(56, 183, 120, 0.08), transparent 60%),
+        var(--bg);
+      overflow: auto;
+      gap: 12px;
+    }
+
+    canvas#previewCanvas {
+      max-width: 100%;
+      max-height: 76vh;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      background: #ffffff;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>Mockup Calendrier Studio</span>
+      <span class="badge">PNG sans filigrane</span>
+    </div>
+    <div class="header-actions">
+      <label class="file-label" for="imageInput">
+        <span>Importer une image</span>
+      </label>
+      <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" />
+      <button id="resetBtn" type="button">Réinitialiser</button>
+      <button id="exportBtn" class="primary" type="button">Exporter PNG</button>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div>
+        <div class="section-title">Scène</div>
+        <div class="grid-2" id="sceneGroup">
+          <button class="chip-btn active" data-scene="studio" type="button">Studio Whop</button>
+          <button class="chip-btn" data-scene="wall" type="button">Mur Botanique</button>
+          <button class="chip-btn" data-scene="desk" type="button">Bureau Bois</button>
+          <button class="chip-btn" data-scene="minimal" type="button">Fond Uni</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Format / Ratio</div>
+        <div class="grid-2" id="ratioGroup">
+          <button class="chip-btn active" data-ratio="1:1" type="button">1:1 Carré</button>
+          <button class="chip-btn" data-ratio="4:5" type="button">4:5 Portrait</button>
+          <button class="chip-btn" data-ratio="16:9" type="button">16:9 Paysage</button>
+          <button class="chip-btn" data-ratio="a4" type="button">A4 Vertical</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Ajustements du visuel</div>
+
+        <div class="control">
+          <div class="control-head">
+            <span>Taille</span>
+            <span class="control-val" id="scaleVal">72%</span>
+          </div>
+          <input id="scaleInput" type="range" min="35" max="115" value="72" />
+        </div>
+
+        <div class="control">
+          <div class="control-head">
+            <span>Position horizontale (X)</span>
+            <span class="control-val" id="posXVal">0 px</span>
+          </div>
+          <input id="posXInput" type="range" min="-250" max="250" value="0" />
+        </div>
+
+        <div class="control">
+          <div class="control-head">
+            <span>Position verticale (Y)</span>
+            <span class="control-val" id="posYVal">0 px</span>
+          </div>
+          <input id="posYInput" type="range" min="-250" max="250" value="0" />
+        </div>
+
+        <div class="control">
+          <div class="control-head">
+            <span>Rotation</span>
+            <span class="control-val" id="rotateVal">0°</span>
+          </div>
+          <input id="rotateInput" type="range" min="-25" max="25" value="0" />
+        </div>
+
+        <div class="control">
+          <div class="control-head">
+            <span>Inclinaison / Perspective</span>
+            <span class="control-val" id="tiltVal">6%</span>
+          </div>
+          <input id="tiltInput" type="range" min="-25" max="25" value="6" />
+        </div>
+
+        <div class="control">
+          <div class="control-head">
+            <span>Ombre portée</span>
+            <span class="control-val" id="shadowVal">32%</span>
+          </div>
+          <input id="shadowInput" type="range" min="0" max="80" value="32" />
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Options & Export</div>
+
+        <div class="row-inline">
+          <span>Couleur de fond</span>
+          <input id="bgColorInput" type="color" value="#e9efe9" />
+        </div>
+
+        <div class="row-inline">
+          <span>Résolution export</span>
+          <select id="exportScaleSelect">
+            <option value="1">Standard (1x)</option>
+            <option value="2" selected>Haute qualité (2x)</option>
+            <option value="3">Ultra (3x)</option>
+          </select>
+        </div>
+
+        <label class="toggle">
+          <input id="spiralToggle" type="checkbox" checked />
+          <span>Ajouter une spirale en haut</span>
+        </label>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <canvas id="previewCanvas" width="1080" height="1080"></canvas>
+      <div class="hint">
+        Importe ta page de calendrier (PNG/JPG) ou teste directement avec l'aperçu par défaut — export PNG propre sans filigrane.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      scene: "studio",
+      ratio: "1:1",
+      scale: 72,
+      posX: 0,
+      posY: 0,
+      rotate: 0,
+      tilt: 6,
+      shadow: 32,
+      bgColor: "#e9efe9",
+      spiral: true,
+      exportScale: 2,
+      userImage: null
+    };
+
+    const ratios = {
+      "1:1": { w: 1080, h: 1080 },
+      "4:5": { w: 1080, h: 1350 },
+      "16:9": { w: 1280, h: 720 },
+      "a4": { w: 1000, h: 1414 }
+    };
+
+    const sceneColors = {
+      studio: "#e9efe9",
+      wall: "#dfe7de",
+      desk: "#d8cbb8",
+      minimal: "#f5f7f6"
+    };
+
+    const canvas = document.getElementById("previewCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Aperçu intégré par défaut pour tester immédiatement sans importer de fichier
+    const defaultSampleCanvas = document.createElement("canvas");
+    defaultSampleCanvas.width = 900;
+    defaultSampleCanvas.height = 1100;
+    (function buildDefaultSample() {
+      const sctx = defaultSampleCanvas.getContext("2d");
+      sctx.fillStyle = "#fcfbf7";
+      sctx.fillRect(0, 0, 900, 1100);
+
+      sctx.strokeStyle = "#5d826c";
+      sctx.lineWidth = 10;
+      sctx.strokeRect(36, 36, 828, 1028);
+
+      sctx.fillStyle = "#1f3528";
+      sctx.font = "bold 42px Georgia, serif";
+      sctx.textAlign = "center";
+      sctx.fillText("CALENDRIER BOTANIQUE 2027", 450, 125);
+
+      sctx.fillStyle = "#5d826c";
+      sctx.font = "22px sans-serif";
+      sctx.fillText("JANVIER • FÉVRIER • MARS • AVRIL", 450, 168);
+
+      // Bloc mois exemple
+      const months = ["JANVIER", "FÉVRIER", "MARS", "AVRIL"];
+      months.forEach((m, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const x = 95 + col * 375;
+        const y = 225 + row * 395;
+        const w = 335;
+        const h = 345;
+
+        sctx.fillStyle = "#f2f6f3";
+        sctx.fillRect(x, y, w, h);
+        sctx.strokeStyle = "#b9cdc0";
+        sctx.lineWidth = 2;
+        sctx.strokeRect(x, y, w, h);
+
+        sctx.fillStyle = "#233d2e";
+        sctx.font = "bold 20px sans-serif";
+        sctx.textAlign = "left";
+        sctx.fillText(m, x + 18, y + 36);
+
+        // Grille 7x5 simplifiée
+        const cellW = (w - 36) / 7;
+        const cellH = (h - 70) / 5;
+        let day = 1;
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 7; c++) {
+            const cx = x + 18 + c * cellW;
+            const cy = y + 54 + r * cellH;
+            sctx.strokeStyle = "#d5e0d9";
+            sctx.strokeRect(cx, cy, cellW, cellH);
+            if (day <= 30) {
+              sctx.fillStyle = "#41594b";
+              sctx.font = "14px sans-serif";
+              sctx.fillText(String(day++), cx + 6, cy + 18);
+            }
+          }
+        }
+      });
+    })();
+
+    function getActiveSource() {
+      return state.userImage || defaultSampleCanvas;
+    }
+
+    function drawBackground(targetCtx, w, h) {
+      targetCtx.save();
+
+      if (state.scene === "minimal") {
+        targetCtx.fillStyle = state.bgColor;
+        targetCtx.fillRect(0, 0, w, h);
+      } else if (state.scene === "studio") {
+        const grad = targetCtx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, state.bgColor);
+        grad.addColorStop(1, "#cfd9d2");
+        targetCtx.fillStyle = grad;
+        targetCtx.fillRect(0, 0, w, h);
+
+        // Décor géométrique doux en arrière-plan
+        targetCtx.fillStyle = "rgba(46, 125, 87, 0.08)";
+        targetCtx.beginPath();
+        targetCtx.arc(w * 0.85, h * 0.18, Math.min(w, h) * 0.24, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else if (state.scene === "wall") {
+        targetCtx.fillStyle = state.bgColor;
+        targetCtx.fillRect(0, 0, w, h);
+
+        // Plinthe / étagère basse
+        const shelfY = h * 0.84;
+        targetCtx.fillStyle = "#c8b396";
+        targetCtx.fillRect(0, shelfY, w, h - shelfY);
+        targetCtx.fillStyle = "rgba(0, 0, 0, 0.12)";
+        targetCtx.fillRect(0, shelfY, w, 10);
+      } else if (state.scene === "desk") {
+        // Surface bois
+        const woodGrad = targetCtx.createLinearGradient(0, 0, w, h);
+        woodGrad.addColorStop(0, "#cbb599");
+        woodGrad.addColorStop(0.5, "#b99e7d");
+        woodGrad.addColorStop(1, "#a68967");
+        targetCtx.fillStyle = woodGrad;
+        targetCtx.fillRect(0, 0, w, h);
+
+        // Veines de bois subtiles
+        targetCtx.strokeStyle = "rgba(62, 39, 18, 0.08)";
+        targetCtx.lineWidth = 3;
+        for (let i = 0; i < 18; i++) {
+          const y = (h / 18) * i;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, y);
+          targetCtx.bezierCurveTo(w * 0.33, y + 14, w * 0.66, y - 14, w, y + 6);
+          targetCtx.stroke();
+        }
+      }
+
+      targetCtx.restore();
+    }
+
+    function drawSpiral(targetCtx, cardW, cardH) {
+      const rings = 14;
+      const margin = 36;
+      const usableW = cardW - margin * 2;
+      const step = usableW / (rings - 1);
+
+      targetCtx.save();
+      for (let i = 0; i < rings; i++) {
+        const rx = -cardW / 2 + margin + i * step;
+        const ry = -cardH / 2 + 4;
+
+        // Anneau métallique
+        targetCtx.strokeStyle = "#3a423e";
+        targetCtx.lineWidth = 5;
+        targetCtx.beginPath();
+        targetCtx.ellipse(rx, ry, 7, 16, 0, 0, Math.PI * 2);
+        targetCtx.stroke();
+
+        // Reflet
+        targetCtx.strokeStyle = "#d5ded9";
+        targetCtx.lineWidth = 2;
+        targetCtx.beginPath();
+        targetCtx.arc(rx - 2, ry - 4, 5, Math.PI * 1.1, Math.PI * 1.8);
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+    }
+
+    function renderToContext(targetCtx, width, height) {
+      const src = getActiveSource();
+      const srcW = src.width || 900;
+      const srcH = src.height || 1100;
+      const aspect = srcW / srcH;
+
+      drawBackground(targetCtx, width, height);
+
+      const baseSize = Math.min(width, height) * (state.scale / 100);
+      let cardW, cardH;
+      if (aspect >= 1) {
+        cardW = baseSize;
+        cardH = baseSize / aspect;
+      } else {
+        cardH = baseSize;
+        cardW = baseSize * aspect;
+      }
+
+      const centerX = width / 2 + state.posX;
+      const centerY = height / 2 + state.posY;
+      const tiltRad = (state.tilt * Math.PI) / 180;
+      const rotRad = (state.rotate * Math.PI) / 180;
+
+      targetCtx.save();
+      targetCtx.translate(centerX, centerY);
+      targetCtx.rotate(rotRad);
+      // Inclinaison / perspective légère via cisaillement horizontal
+      targetCtx.transform(1, Math.tan(tiltRad) * 0.25, Math.tan(tiltRad) * 0.45, 1, 0, 0);
+
+      // Ombre portée
+      const shadowAlpha = Math.min(0.85, state.shadow / 100);
+      targetCtx.save();
+      targetCtx.fillStyle = `rgba(15, 22, 18, ${shadowAlpha})`;
+      targetCtx.filter = "blur(24px)";
+      targetCtx.fillRect(-cardW / 2 + 12, -cardH / 2 + 22, cardW, cardH);
+      targetCtx.restore();
+
+      // Cadre papier blanc du calendrier
+      targetCtx.fillStyle = "#ffffff";
+      targetCtx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
+
+      // Visuel importé (ou exemple par défaut)
+      targetCtx.drawImage(src, -cardW / 2, -cardH / 2, cardW, cardH);
+
+      // Spirale optionnelle en haut
+      if (state.spiral) {
+        drawSpiral(targetCtx, cardW, cardH);
+      }
+
+      targetCtx.restore();
+    }
+
+    function renderPreview() {
+      const dims = ratios[state.ratio];
+      canvas.width = dims.w;
+      canvas.height = dims.h;
+      renderToContext(ctx, dims.w, dims.h);
+    }
+
+    function syncLabels() {
+      document.getElementById("scaleVal").textContent = `${state.scale}%`;
+      document.getElementById("posXVal").textContent = `${state.posX} px`;
+      document.getElementById("posYVal").textContent = `${state.posY} px`;
+      document.getElementById("rotateVal").textContent = `${state.rotate}°`;
+      document.getElementById("tiltVal").textContent = `${state.tilt}%`;
+      document.getElementById("shadowVal").textContent = `${state.shadow}%`;
+      document.getElementById("bgColorInput").value = state.bgColor;
+      document.getElementById("spiralToggle").checked = state.spiral;
+    }
+
+    // Import d'image
+    document.getElementById("imageInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          state.userImage = img;
+          renderPreview();
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Sélection scène
+    document.querySelectorAll("#sceneGroup .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#sceneGroup .chip-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.scene = btn.dataset.scene;
+        state.bgColor = sceneColors[state.scene] || state.bgColor;
+        syncLabels();
+        renderPreview();
+      });
+    });
+
+    // Sélection ratio
+    document.querySelectorAll("#ratioGroup .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#ratioGroup .chip-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.ratio = btn.dataset.ratio;
+        renderPreview();
+      });
+    });
+
+    // Sliders
+    const bindSlider = (id, key, suffix = "") => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => {
+        state[key] = Number(el.value);
+        syncLabels();
+        renderPreview();
+      });
+    };
+
+    bindSlider("scaleInput", "scale", "%");
+    bindSlider("posXInput", "posX", " px");
+    bindSlider("posYInput", "posY", " px");
+    bindSlider("rotateInput", "rotate", "°");
+    bindSlider("tiltInput", "tilt", "%");
+    bindSlider("shadowInput", "shadow", "%");
+
+    document.getElementById("bgColorInput").addEventListener("input", (e) => {
+      state.bgColor = e.target.value;
+      renderPreview();
+    });
+
+    document.getElementById("spiralToggle").addEventListener("change", (e) => {
+      state.spiral = e.target.checked;
+      renderPreview();
+    });
+
+    document.getElementById("exportScaleSelect").addEventListener("change", (e) => {
+      state.exportScale = Number(e.target.value);
+    });
+
+    // Réinitialisation
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.scale = 72;
+      state.posX = 0;
+      state.posY = 0;
+      state.rotate = 0;
+      state.tilt = 6;
+      state.shadow = 32;
+      state.spiral = true;
+      state.bgColor = sceneColors[state.scene] || "#e9efe9";
+
+      document.getElementById("scaleInput").value = state.scale;
+      document.getElementById("posXInput").value = state.posX;
+      document.getElementById("posYInput").value = state.posY;
+      document.getElementById("rotateInput").value = state.rotate;
+      document.getElementById("tiltInput").value = state.tilt;
+      document.getElementById("shadowInput").value = state.shadow;
+
+      syncLabels();
+      renderPreview();
+    });
+
+    // Export PNG haute résolution sans filigrane
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const dims = ratios[state.ratio];
+      const mult = state.exportScale;
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = dims.w * mult;
+      exportCanvas.height = dims.h * mult;
+
+      const ectx = exportCanvas.getContext("2d");
+      ectx.scale(mult, mult);
+      renderToContext(ectx, dims.w, dims.h);
+
+      const link = document.createElement("a");
+      link.download = `calendrier-mockup-${state.ratio.replace(":", "x")}-${mult}x.png`;
+      link.href = exportCanvas.toDataURL("image/png");
+      link.click();
+    });
+
+    syncLabels();
+    renderPreview();
+  </script>
+</body>
+</html>
