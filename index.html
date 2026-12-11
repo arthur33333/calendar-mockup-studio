@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Générateur de Mockup Calendrier — Export PNG</title>
+  <title>Mockup Calendrier Studio Pro — Export PNG</title>
   <style>
     :root {
-      --bg: #0f1311;
-      --panel: #171d1a;
+      --bg: #0e1310;
+      --panel: #161c19;
       --panel-2: #1e2622;
       --border: #2c3832;
-      --text: #f2f5f3;
+      --text: #f3f6f4;
       --muted: #9aa8a0;
       --accent: #38b778;
       --accent-hover: #2ea168;
@@ -73,9 +73,9 @@
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 8px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
@@ -107,7 +107,7 @@
     .app {
       flex: 1;
       display: grid;
-      grid-template-columns: 320px 1fr;
+      grid-template-columns: 335px 1fr;
       min-height: 0;
     }
 
@@ -122,7 +122,7 @@
     }
 
     .section-title {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
@@ -130,16 +130,24 @@
       font-weight: 700;
     }
 
-    .grid-2 {
+    .grid-2,
+    .grid-3 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+
+    .grid-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, 1fr);
     }
 
     .chip-btn {
       justify-content: center;
-      padding: 8px 10px;
-      font-size: 0.8rem;
+      padding: 8px 9px;
+      font-size: 0.78rem;
     }
 
     .chip-btn.active {
@@ -151,8 +159,8 @@
     .control {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-bottom: 12px;
+      gap: 5px;
+      margin-bottom: 11px;
     }
 
     .control:last-child {
@@ -162,8 +170,7 @@
     .control-head {
       display: flex;
       justify-content: space-between;
-      font-size: 0.82rem;
-      color: var(--text);
+      font-size: 0.8rem;
     }
 
     .control-val {
@@ -183,12 +190,12 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 10px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
 
     input[type="color"] {
       width: 44px;
-      height: 30px;
+      height: 28px;
       border: 1px solid var(--border);
       border-radius: 6px;
       background: transparent;
@@ -196,7 +203,8 @@
       padding: 2px;
     }
 
-    select {
+    select,
+    input[type="text"] {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
@@ -205,18 +213,24 @@
       font-size: 0.82rem;
     }
 
+    input[type="text"] {
+      width: 100%;
+      margin-top: 6px;
+    }
+
     .toggle {
       display: flex;
       align-items: center;
       gap: 8px;
       cursor: pointer;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
     }
 
     .toggle input {
       accent-color: var(--accent);
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       cursor: pointer;
     }
 
@@ -238,8 +252,13 @@
       max-height: 76vh;
       height: auto;
       border-radius: 10px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.6);
       background: #ffffff;
+      cursor: grab;
+    }
+
+    canvas#previewCanvas:active {
+      cursor: grabbing;
     }
 
     .hint {
@@ -248,7 +267,7 @@
       text-align: center;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .app {
         grid-template-columns: 1fr;
       }
@@ -264,13 +283,20 @@
   <header>
     <div class="brand">
       <span>Mockup Calendrier Studio</span>
-      <span class="badge">PNG sans filigrane</span>
+      <span class="badge">Pro • PNG sans filigrane</span>
     </div>
     <div class="header-actions">
-      <label class="file-label" for="imageInput">
-        <span>Importer une image</span>
+      <label class="file-label" for="image1Input">
+        <span>Page 1</span>
       </label>
-      <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" />
+      <input id="image1Input" type="file" accept="image/png,image/jpeg,image/webp" />
+
+      <label class="file-label" for="image2Input">
+        <span>Page 2 (Duo)</span>
+      </label>
+      <input id="image2Input" type="file" accept="image/png,image/jpeg,image/webp" />
+
+      <button id="centerBtn" type="button">Centrer</button>
       <button id="resetBtn" type="button">Réinitialiser</button>
       <button id="exportBtn" class="primary" type="button">Exporter PNG</button>
     </div>
@@ -278,6 +304,14 @@
 
   <div class="app">
     <aside class="sidebar">
+      <div>
+        <div class="section-title">Mise en page</div>
+        <div class="grid-2" id="layoutGroup">
+          <button class="chip-btn active" data-layout="single" type="button">1 Page</button>
+          <button class="chip-btn" data-layout="duo" type="button">2 Pages Côte à Côte</button>
+        </div>
+      </div>
+
       <div>
         <div class="section-title">Scène</div>
         <div class="grid-2" id="sceneGroup">
@@ -304,9 +338,9 @@
         <div class="control">
           <div class="control-head">
             <span>Taille</span>
-            <span class="control-val" id="scaleVal">72%</span>
+            <span class="control-val" id="scaleVal">64%</span>
           </div>
-          <input id="scaleInput" type="range" min="35" max="115" value="72" />
+          <input id="scaleInput" type="range" min="30" max="115" value="64" />
         </div>
 
         <div class="control">
@@ -314,7 +348,7 @@
             <span>Position horizontale (X)</span>
             <span class="control-val" id="posXVal">0 px</span>
           </div>
-          <input id="posXInput" type="range" min="-250" max="250" value="0" />
+          <input id="posXInput" type="range" min="-350" max="350" value="0" />
         </div>
 
         <div class="control">
@@ -322,7 +356,7 @@
             <span>Position verticale (Y)</span>
             <span class="control-val" id="posYVal">0 px</span>
           </div>
-          <input id="posYInput" type="range" min="-250" max="250" value="0" />
+          <input id="posYInput" type="range" min="-350" max="350" value="0" />
         </div>
 
         <div class="control">
@@ -336,26 +370,36 @@
         <div class="control">
           <div class="control-head">
             <span>Inclinaison / Perspective</span>
-            <span class="control-val" id="tiltVal">6%</span>
+            <span class="control-val" id="tiltVal">4%</span>
           </div>
-          <input id="tiltInput" type="range" min="-25" max="25" value="6" />
+          <input id="tiltInput" type="range" min="-25" max="25" value="4" />
         </div>
 
         <div class="control">
           <div class="control-head">
             <span>Ombre portée</span>
-            <span class="control-val" id="shadowVal">32%</span>
+            <span class="control-val" id="shadowVal">28%</span>
           </div>
-          <input id="shadowInput" type="range" min="0" max="80" value="32" />
+          <input id="shadowInput" type="range" min="0" max="80" value="28" />
         </div>
       </div>
 
       <div>
-        <div class="section-title">Options & Export</div>
+        <div class="section-title">Finition, Badge & Export</div>
 
         <div class="row-inline">
           <span>Couleur de fond</span>
           <input id="bgColorInput" type="color" value="#e9efe9" />
+        </div>
+
+        <div class="row-inline">
+          <span>Couleur spirale</span>
+          <select id="spiralColorSelect">
+            <option value="#363e3a" selected>Gris anthracite</option>
+            <option value="#1c211e">Noir mat</option>
+            <option value="#4f7760">Vert botanique</option>
+            <option value="#b89448">Doré doux</option>
+          </select>
         </div>
 
         <div class="row-inline">
@@ -371,32 +415,66 @@
           <input id="spiralToggle" type="checkbox" checked />
           <span>Ajouter une spirale en haut</span>
         </label>
+
+        <label class="toggle">
+          <input id="decorToggle" type="checkbox" checked />
+          <span>Éléments décoratifs discrets</span>
+        </label>
+
+        <label class="toggle">
+          <input id="badgeToggle" type="checkbox" />
+          <span>Afficher un badge produit</span>
+        </label>
+        <input id="badgeTextInput" type="text" value="ÉDITION 2027 • PDF IMPRIMABLE" placeholder="Texte du badge..." />
       </div>
     </aside>
 
     <main class="stage">
       <canvas id="previewCanvas" width="1080" height="1080"></canvas>
       <div class="hint">
-        Importe ta page de calendrier (PNG/JPG) ou teste directement avec l'aperçu par défaut — export PNG propre sans filigrane.
+        Glisse directement le calendrier sur l'aperçu pour le positionner, charge 1 ou 2 pages, puis exporte en PNG sans filigrane.
       </div>
     </main>
   </div>
 
   <script>
-    const state = {
+    const STORAGE_KEY = "calendar_mockup_studio_state_v2";
+
+    const defaultState = {
+      layout: "single",
       scene: "studio",
       ratio: "1:1",
-      scale: 72,
+      scale: 64,
       posX: 0,
       posY: 0,
       rotate: 0,
-      tilt: 6,
-      shadow: 32,
+      tilt: 4,
+      shadow: 28,
       bgColor: "#e9efe9",
+      spiralColor: "#363e3a",
       spiral: true,
-      exportScale: 2,
-      userImage: null
+      decor: true,
+      showBadge: false,
+      badgeText: "ÉDITION 2027 • PDF IMPRIMABLE",
+      exportScale: 2
     };
+
+    let state = { ...defaultState };
+    let userImage1 = null;
+    let userImage2 = null;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        state = { ...defaultState, ...saved };
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
 
     const ratios = {
       "1:1": { w: 1080, h: 1080 },
@@ -407,7 +485,7 @@
 
     const sceneColors = {
       studio: "#e9efe9",
-      wall: "#dfe7de",
+      wall: "#e2e9e1",
       desk: "#d8cbb8",
       minimal: "#f5f7f6"
     };
@@ -415,37 +493,35 @@
     const canvas = document.getElementById("previewCanvas");
     const ctx = canvas.getContext("2d");
 
-    // Aperçu intégré par défaut pour tester immédiatement sans importer de fichier
-    const defaultSampleCanvas = document.createElement("canvas");
-    defaultSampleCanvas.width = 900;
-    defaultSampleCanvas.height = 1100;
-    (function buildDefaultSample() {
-      const sctx = defaultSampleCanvas.getContext("2d");
+    function createSamplePage(titleText, subtitleText, monthsList, accentHex) {
+      const c = document.createElement("canvas");
+      c.width = 900;
+      c.height = 1100;
+      const sctx = c.getContext("2d");
+
       sctx.fillStyle = "#fcfbf7";
       sctx.fillRect(0, 0, 900, 1100);
 
-      sctx.strokeStyle = "#5d826c";
+      sctx.strokeStyle = accentHex;
       sctx.lineWidth = 10;
       sctx.strokeRect(36, 36, 828, 1028);
 
-      sctx.fillStyle = "#1f3528";
-      sctx.font = "bold 42px Georgia, serif";
+      sctx.fillStyle = "#1d3326";
+      sctx.font = "bold 38px Georgia, serif";
       sctx.textAlign = "center";
-      sctx.fillText("CALENDRIER BOTANIQUE 2027", 450, 125);
+      sctx.fillText(titleText, 450, 120);
 
-      sctx.fillStyle = "#5d826c";
-      sctx.font = "22px sans-serif";
-      sctx.fillText("JANVIER • FÉVRIER • MARS • AVRIL", 450, 168);
+      sctx.fillStyle = accentHex;
+      sctx.font = "20px sans-serif";
+      sctx.fillText(subtitleText, 450, 160);
 
-      // Bloc mois exemple
-      const months = ["JANVIER", "FÉVRIER", "MARS", "AVRIL"];
-      months.forEach((m, idx) => {
+      monthsList.forEach((m, idx) => {
         const col = idx % 2;
         const row = Math.floor(idx / 2);
         const x = 95 + col * 375;
-        const y = 225 + row * 395;
+        const y = 215 + row * 400;
         const w = 335;
-        const h = 345;
+        const h = 350;
 
         sctx.fillStyle = "#f2f6f3";
         sctx.fillRect(x, y, w, h);
@@ -454,33 +530,44 @@
         sctx.strokeRect(x, y, w, h);
 
         sctx.fillStyle = "#233d2e";
-        sctx.font = "bold 20px sans-serif";
+        sctx.font = "bold 19px sans-serif";
         sctx.textAlign = "left";
-        sctx.fillText(m, x + 18, y + 36);
+        sctx.fillText(m, x + 18, y + 34);
 
-        // Grille 7x5 simplifiée
         const cellW = (w - 36) / 7;
-        const cellH = (h - 70) / 5;
+        const cellH = (h - 68) / 5;
         let day = 1;
         for (let r = 0; r < 5; r++) {
-          for (let c = 0; c < 7; c++) {
-            const cx = x + 18 + c * cellW;
-            const cy = y + 54 + r * cellH;
+          for (let colIdx = 0; colIdx < 7; colIdx++) {
+            const cx = x + 18 + colIdx * cellW;
+            const cy = y + 52 + r * cellH;
             sctx.strokeStyle = "#d5e0d9";
             sctx.strokeRect(cx, cy, cellW, cellH);
             if (day <= 30) {
               sctx.fillStyle = "#41594b";
-              sctx.font = "14px sans-serif";
-              sctx.fillText(String(day++), cx + 6, cy + 18);
+              sctx.font = "13px sans-serif";
+              sctx.fillText(String(day++), cx + 6, cy + 17);
             }
           }
         }
       });
-    })();
 
-    function getActiveSource() {
-      return state.userImage || defaultSampleCanvas;
+      return c;
     }
+
+    const samplePage1 = createSamplePage(
+      "CALENDRIER BOTANIQUE 2027",
+      "JANVIER • FÉVRIER • MARS • AVRIL",
+      ["JANVIER", "FÉVRIER", "MARS", "AVRIL"],
+      "#5d826c"
+    );
+
+    const samplePage2 = createSamplePage(
+      "CALENDRIER BOTANIQUE 2027",
+      "MAI • JUIN • JUILLET • AOÛT",
+      ["MAI", "JUIN", "JUILLET", "AOÛT"],
+      "#4b7360"
+    );
 
     function drawBackground(targetCtx, w, h) {
       targetCtx.save();
@@ -495,23 +582,44 @@
         targetCtx.fillStyle = grad;
         targetCtx.fillRect(0, 0, w, h);
 
-        // Décor géométrique doux en arrière-plan
-        targetCtx.fillStyle = "rgba(46, 125, 87, 0.08)";
-        targetCtx.beginPath();
-        targetCtx.arc(w * 0.85, h * 0.18, Math.min(w, h) * 0.24, 0, Math.PI * 2);
-        targetCtx.fill();
+        if (state.decor) {
+          targetCtx.fillStyle = "rgba(46, 125, 87, 0.08)";
+          targetCtx.beginPath();
+          targetCtx.arc(w * 0.86, h * 0.16, Math.min(w, h) * 0.22, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          targetCtx.fillStyle = "rgba(46, 125, 87, 0.06)";
+          targetCtx.beginPath();
+          targetCtx.arc(w * 0.14, h * 0.84, Math.min(w, h) * 0.18, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
       } else if (state.scene === "wall") {
         targetCtx.fillStyle = state.bgColor;
         targetCtx.fillRect(0, 0, w, h);
 
-        // Plinthe / étagère basse
-        const shelfY = h * 0.84;
+        const shelfY = h * 0.85;
         targetCtx.fillStyle = "#c8b396";
         targetCtx.fillRect(0, shelfY, w, h - shelfY);
         targetCtx.fillStyle = "rgba(0, 0, 0, 0.12)";
         targetCtx.fillRect(0, shelfY, w, 10);
+
+        if (state.decor) {
+          // Petite plante minimaliste sur l'étagère
+          const potX = w * 0.84;
+          const potY = shelfY - 46;
+          targetCtx.fillStyle = "#b87352";
+          targetCtx.fillRect(potX - 20, potY, 40, 46);
+
+          targetCtx.strokeStyle = "#4d785b";
+          targetCtx.lineWidth = 5;
+          [-18, 0, 18].forEach((offset, idx) => {
+            targetCtx.beginPath();
+            targetCtx.moveTo(potX, potY);
+            targetCtx.quadraticCurveTo(potX + offset * 1.4, potY - 38 - idx * 6, potX + offset * 2.1, potY - 62);
+            targetCtx.stroke();
+          });
+        }
       } else if (state.scene === "desk") {
-        // Surface bois
         const woodGrad = targetCtx.createLinearGradient(0, 0, w, h);
         woodGrad.addColorStop(0, "#cbb599");
         woodGrad.addColorStop(0.5, "#b99e7d");
@@ -519,7 +627,6 @@
         targetCtx.fillStyle = woodGrad;
         targetCtx.fillRect(0, 0, w, h);
 
-        // Veines de bois subtiles
         targetCtx.strokeStyle = "rgba(62, 39, 18, 0.08)";
         targetCtx.lineWidth = 3;
         for (let i = 0; i < 18; i++) {
@@ -535,78 +642,50 @@
     }
 
     function drawSpiral(targetCtx, cardW, cardH) {
-      const rings = 14;
-      const margin = 36;
+      const rings = Math.max(8, Math.round(cardW / 55));
+      const margin = 28;
       const usableW = cardW - margin * 2;
-      const step = usableW / (rings - 1);
+      const step = usableW / Math.max(1, rings - 1);
 
       targetCtx.save();
       for (let i = 0; i < rings; i++) {
         const rx = -cardW / 2 + margin + i * step;
         const ry = -cardH / 2 + 4;
 
-        // Anneau métallique
-        targetCtx.strokeStyle = "#3a423e";
-        targetCtx.lineWidth = 5;
+        targetCtx.strokeStyle = state.spiralColor;
+        targetCtx.lineWidth = 4.5;
         targetCtx.beginPath();
-        targetCtx.ellipse(rx, ry, 7, 16, 0, 0, Math.PI * 2);
+        targetCtx.ellipse(rx, ry, 6.5, 14, 0, 0, Math.PI * 2);
         targetCtx.stroke();
 
-        // Reflet
-        targetCtx.strokeStyle = "#d5ded9";
-        targetCtx.lineWidth = 2;
+        targetCtx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+        targetCtx.lineWidth = 1.6;
         targetCtx.beginPath();
-        targetCtx.arc(rx - 2, ry - 4, 5, Math.PI * 1.1, Math.PI * 1.8);
+        targetCtx.arc(rx - 1.5, ry - 3, 4.5, Math.PI * 1.1, Math.PI * 1.8);
         targetCtx.stroke();
       }
       targetCtx.restore();
     }
 
-    function renderToContext(targetCtx, width, height) {
-      const src = getActiveSource();
-      const srcW = src.width || 900;
-      const srcH = src.height || 1100;
-      const aspect = srcW / srcH;
+    function drawSingleCard(targetCtx, src, cx, cy, cardW, cardH, rotRad, tiltRad, shadowAlpha) {
+      targetCtx.save();
+      targetCtx.translate(cx, cy);
+      targetCtx.rotate(rotRad);
+      targetCtx.transform(1, Math.tan(tiltRad) * 0.22, Math.tan(tiltRad) * 0.4, 1, 0, 0);
 
-      drawBackground(targetCtx, width, height);
-
-      const baseSize = Math.min(width, height) * (state.scale / 100);
-      let cardW, cardH;
-      if (aspect >= 1) {
-        cardW = baseSize;
-        cardH = baseSize / aspect;
-      } else {
-        cardH = baseSize;
-        cardW = baseSize * aspect;
+      if (shadowAlpha > 0) {
+        targetCtx.save();
+        targetCtx.fillStyle = `rgba(15, 22, 18, ${shadowAlpha})`;
+        targetCtx.filter = "blur(22px)";
+        targetCtx.fillRect(-cardW / 2 + 10, -cardH / 2 + 18, cardW, cardH);
+        targetCtx.restore();
       }
 
-      const centerX = width / 2 + state.posX;
-      const centerY = height / 2 + state.posY;
-      const tiltRad = (state.tilt * Math.PI) / 180;
-      const rotRad = (state.rotate * Math.PI) / 180;
-
-      targetCtx.save();
-      targetCtx.translate(centerX, centerY);
-      targetCtx.rotate(rotRad);
-      // Inclinaison / perspective légère via cisaillement horizontal
-      targetCtx.transform(1, Math.tan(tiltRad) * 0.25, Math.tan(tiltRad) * 0.45, 1, 0, 0);
-
-      // Ombre portée
-      const shadowAlpha = Math.min(0.85, state.shadow / 100);
-      targetCtx.save();
-      targetCtx.fillStyle = `rgba(15, 22, 18, ${shadowAlpha})`;
-      targetCtx.filter = "blur(24px)";
-      targetCtx.fillRect(-cardW / 2 + 12, -cardH / 2 + 22, cardW, cardH);
-      targetCtx.restore();
-
-      // Cadre papier blanc du calendrier
       targetCtx.fillStyle = "#ffffff";
       targetCtx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
 
-      // Visuel importé (ou exemple par défaut)
       targetCtx.drawImage(src, -cardW / 2, -cardH / 2, cardW, cardH);
 
-      // Spirale optionnelle en haut
       if (state.spiral) {
         drawSpiral(targetCtx, cardW, cardH);
       }
@@ -614,104 +693,118 @@
       targetCtx.restore();
     }
 
+    function drawBadge(targetCtx, w, h) {
+      if (!state.showBadge || !state.badgeText.trim()) return;
+      const text = state.badgeText.trim();
+      targetCtx.save();
+      targetCtx.font = "bold 20px sans-serif";
+      const metrics = targetCtx.measureText(text);
+      const padX = 22;
+      const boxW = metrics.width + padX * 2;
+      const boxH = 44;
+      const x = 36;
+      const y = h - boxH - 36;
+
+      targetCtx.fillStyle = "#17261e";
+      targetCtx.beginPath();
+      targetCtx.roundRect(x, y, boxW, boxH, 999);
+      targetCtx.fill();
+
+      targetCtx.fillStyle = "#e8f5ee";
+      targetCtx.textBaseline = "middle";
+      targetCtx.fillText(text, x + padX, y + boxH / 2 + 1);
+      targetCtx.restore();
+    }
+
+    function renderToContext(targetCtx, width, height) {
+      drawBackground(targetCtx, width, height);
+
+      const page1 = userImage1 || samplePage1;
+      const page2 = userImage2 || samplePage2;
+      const aspect1 = (page1.width || 900) / (page1.height || 1100);
+      const aspect2 = (page2.width || 900) / (page2.height || 1100);
+
+      const baseSize = Math.min(width, height) * (state.scale / 100);
+      const rotRad = (state.rotate * Math.PI) / 180;
+      const tiltRad = (state.tilt * Math.PI) / 180;
+      const shadowAlpha = Math.min(0.85, state.shadow / 100);
+
+      const centerX = width / 2 + state.posX;
+      const centerY = height / 2 + state.posY;
+
+      if (state.layout === "duo") {
+        const cardH = baseSize * 0.92;
+        const cardW1 = cardH * aspect1;
+        const cardW2 = cardH * aspect2;
+        const gap = Math.max(18, cardW1 * 0.06);
+        const totalW = cardW1 + gap + cardW2;
+
+        drawSingleCard(
+          targetCtx,
+          page1,
+          centerX - totalW / 2 + cardW1 / 2,
+          centerY,
+          cardW1,
+          cardH,
+          rotRad - 0.015,
+          tiltRad,
+          shadowAlpha
+        );
+
+        drawSingleCard(
+          targetCtx,
+          page2,
+          centerX + totalW / 2 - cardW2 / 2,
+          centerY,
+          cardW2,
+          cardH,
+          rotRad + 0.015,
+          tiltRad,
+          shadowAlpha
+        );
+      } else {
+        let cardW, cardH;
+        if (aspect1 >= 1) {
+          cardW = baseSize;
+          cardH = baseSize / aspect1;
+        } else {
+          cardH = baseSize;
+          cardW = baseSize * aspect1;
+        }
+
+        drawSingleCard(
+          targetCtx,
+          page1,
+          centerX,
+          centerY,
+          cardW,
+          cardH,
+          rotRad,
+          tiltRad,
+          shadowAlpha
+        );
+      }
+
+      drawBadge(targetCtx, width, height);
+    }
+
     function renderPreview() {
-      const dims = ratios[state.ratio];
+      const dims = ratios[state.ratio] || ratios["1:1"];
       canvas.width = dims.w;
       canvas.height = dims.h;
       renderToContext(ctx, dims.w, dims.h);
     }
 
-    function syncLabels() {
-      document.getElementById("scaleVal").textContent = `${state.scale}%`;
-      document.getElementById("posXVal").textContent = `${state.posX} px`;
-      document.getElementById("posYVal").textContent = `${state.posY} px`;
-      document.getElementById("rotateVal").textContent = `${state.rotate}°`;
-      document.getElementById("tiltVal").textContent = `${state.tilt}%`;
-      document.getElementById("shadowVal").textContent = `${state.shadow}%`;
-      document.getElementById("bgColorInput").value = state.bgColor;
-      document.getElementById("spiralToggle").checked = state.spiral;
-    }
-
-    // Import d'image
-    document.getElementById("imageInput").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const img = new Image();
-        img.onload = () => {
-          state.userImage = img;
-          renderPreview();
-        };
-        img.src = event.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    // Sélection scène
-    document.querySelectorAll("#sceneGroup .chip-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#sceneGroup .chip-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.scene = btn.dataset.scene;
-        state.bgColor = sceneColors[state.scene] || state.bgColor;
-        syncLabels();
-        renderPreview();
+    function syncUI() {
+      document.querySelectorAll("#layoutGroup .chip-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.layout === state.layout);
       });
-    });
-
-    // Sélection ratio
-    document.querySelectorAll("#ratioGroup .chip-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#ratioGroup .chip-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.ratio = btn.dataset.ratio;
-        renderPreview();
+      document.querySelectorAll("#sceneGroup .chip-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.scene === state.scene);
       });
-    });
-
-    // Sliders
-    const bindSlider = (id, key, suffix = "") => {
-      const el = document.getElementById(id);
-      el.addEventListener("input", () => {
-        state[key] = Number(el.value);
-        syncLabels();
-        renderPreview();
+      document.querySelectorAll("#ratioGroup .chip-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.ratio === state.ratio);
       });
-    };
-
-    bindSlider("scaleInput", "scale", "%");
-    bindSlider("posXInput", "posX", " px");
-    bindSlider("posYInput", "posY", " px");
-    bindSlider("rotateInput", "rotate", "°");
-    bindSlider("tiltInput", "tilt", "%");
-    bindSlider("shadowInput", "shadow", "%");
-
-    document.getElementById("bgColorInput").addEventListener("input", (e) => {
-      state.bgColor = e.target.value;
-      renderPreview();
-    });
-
-    document.getElementById("spiralToggle").addEventListener("change", (e) => {
-      state.spiral = e.target.checked;
-      renderPreview();
-    });
-
-    document.getElementById("exportScaleSelect").addEventListener("change", (e) => {
-      state.exportScale = Number(e.target.value);
-    });
-
-    // Réinitialisation
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      state.scale = 72;
-      state.posX = 0;
-      state.posY = 0;
-      state.rotate = 0;
-      state.tilt = 6;
-      state.shadow = 32;
-      state.spiral = true;
-      state.bgColor = sceneColors[state.scene] || "#e9efe9";
 
       document.getElementById("scaleInput").value = state.scale;
       document.getElementById("posXInput").value = state.posX;
@@ -720,13 +813,197 @@
       document.getElementById("tiltInput").value = state.tilt;
       document.getElementById("shadowInput").value = state.shadow;
 
-      syncLabels();
+      document.getElementById("scaleVal").textContent = `${state.scale}%`;
+      document.getElementById("posXVal").textContent = `${state.posX} px`;
+      document.getElementById("posYVal").textContent = `${state.posY} px`;
+      document.getElementById("rotateVal").textContent = `${state.rotate}°`;
+      document.getElementById("tiltVal").textContent = `${state.tilt}%`;
+      document.getElementById("shadowVal").textContent = `${state.shadow}%`;
+
+      document.getElementById("bgColorInput").value = state.bgColor;
+      document.getElementById("spiralColorSelect").value = state.spiralColor;
+      document.getElementById("exportScaleSelect").value = String(state.exportScale);
+      document.getElementById("spiralToggle").checked = state.spiral;
+      document.getElementById("decorToggle").checked = state.decor;
+      document.getElementById("badgeToggle").checked = state.showBadge;
+      document.getElementById("badgeTextInput").value = state.badgeText;
+    }
+
+    function handleImageUpload(inputId, setter) {
+      document.getElementById(inputId).addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            setter(img);
+            renderPreview();
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    handleImageUpload("image1Input", (img) => {
+      userImage1 = img;
+    });
+
+    handleImageUpload("image2Input", (img) => {
+      userImage2 = img;
+      state.layout = "duo";
+      syncUI();
+      saveState();
+    });
+
+    // Glisser-déposer directement sur le canvas
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let initialPosX = 0;
+    let initialPosY = 0;
+
+    canvas.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      canvas.setPointerCapture(e.pointerId);
+      const rect = canvas.getBoundingClientRect();
+      const scaleRatioX = canvas.width / rect.width;
+      const scaleRatioY = canvas.height / rect.height;
+      dragStartX = (e.clientX - rect.left) * scaleRatioX;
+      dragStartY = (e.clientY - rect.top) * scaleRatioY;
+      initialPosX = state.posX;
+      initialPosY = state.posY;
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleRatioX = canvas.width / rect.width;
+      const scaleRatioY = canvas.height / rect.height;
+      const currX = (e.clientX - rect.left) * scaleRatioX;
+      const currY = (e.clientY - rect.top) * scaleRatioY;
+
+      state.posX = Math.max(-350, Math.min(350, Math.round(initialPosX + (currX - dragStartX))));
+      state.posY = Math.max(-350, Math.min(350, Math.round(initialPosY + (currY - dragStartY))));
+      syncUI();
       renderPreview();
     });
 
-    // Export PNG haute résolution sans filigrane
+    function stopDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      saveState();
+    }
+
+    canvas.addEventListener("pointerup", stopDrag);
+    canvas.addEventListener("pointercancel", stopDrag);
+
+    // Groupes de boutons
+    document.querySelectorAll("#layoutGroup .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.layout = btn.dataset.layout;
+        syncUI();
+        saveState();
+        renderPreview();
+      });
+    });
+
+    document.querySelectorAll("#sceneGroup .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.scene = btn.dataset.scene;
+        state.bgColor = sceneColors[state.scene] || state.bgColor;
+        syncUI();
+        saveState();
+        renderPreview();
+      });
+    });
+
+    document.querySelectorAll("#ratioGroup .chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.ratio = btn.dataset.ratio;
+        syncUI();
+        saveState();
+        renderPreview();
+      });
+    });
+
+    const bindSlider = (id, key) => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => {
+        state[key] = Number(el.value);
+        syncUI();
+        saveState();
+        renderPreview();
+      });
+    };
+
+    bindSlider("scaleInput", "scale");
+    bindSlider("posXInput", "posX");
+    bindSlider("posYInput", "posY");
+    bindSlider("rotateInput", "rotate");
+    bindSlider("tiltInput", "tilt");
+    bindSlider("shadowInput", "shadow");
+
+    document.getElementById("bgColorInput").addEventListener("input", (e) => {
+      state.bgColor = e.target.value;
+      saveState();
+      renderPreview();
+    });
+
+    document.getElementById("spiralColorSelect").addEventListener("change", (e) => {
+      state.spiralColor = e.target.value;
+      saveState();
+      renderPreview();
+    });
+
+    document.getElementById("exportScaleSelect").addEventListener("change", (e) => {
+      state.exportScale = Number(e.target.value);
+      saveState();
+    });
+
+    document.getElementById("spiralToggle").addEventListener("change", (e) => {
+      state.spiral = e.target.checked;
+      saveState();
+      renderPreview();
+    });
+
+    document.getElementById("decorToggle").addEventListener("change", (e) => {
+      state.decor = e.target.checked;
+      saveState();
+      renderPreview();
+    });
+
+    document.getElementById("badgeToggle").addEventListener("change", (e) => {
+      state.showBadge = e.target.checked;
+      saveState();
+      renderPreview();
+    });
+
+    document.getElementById("badgeTextInput").addEventListener("input", (e) => {
+      state.badgeText = e.target.value;
+      saveState();
+      renderPreview();
+    });
+
+    document.getElementById("centerBtn").addEventListener("click", () => {
+      state.posX = 0;
+      state.posY = 0;
+      state.rotate = 0;
+      syncUI();
+      saveState();
+      renderPreview();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = { ...defaultState };
+      syncUI();
+      saveState();
+      renderPreview();
+    });
+
     document.getElementById("exportBtn").addEventListener("click", () => {
-      const dims = ratios[state.ratio];
+      const dims = ratios[state.ratio] || ratios["1:1"];
       const mult = state.exportScale;
       const exportCanvas = document.createElement("canvas");
       exportCanvas.width = dims.w * mult;
@@ -737,12 +1014,12 @@
       renderToContext(ectx, dims.w, dims.h);
 
       const link = document.createElement("a");
-      link.download = `calendrier-mockup-${state.ratio.replace(":", "x")}-${mult}x.png`;
+      link.download = `mockup-${state.layout}-${state.ratio.replace(":", "x")}-${mult}x.png`;
       link.href = exportCanvas.toDataURL("image/png");
       link.click();
     });
 
-    syncLabels();
+    syncUI();
     renderPreview();
   </script>
 </body>
